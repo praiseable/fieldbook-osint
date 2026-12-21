@@ -79,7 +79,7 @@ if __name__ == "__main__":
             print(name, summary.encode("ascii", "replace"))
             lines.append(f'| {page} {n} | {card[0]} | {card[2] or "No submission"} | {summary.replace("|", " ")} |')
         lines += ["", "The two TikTok controls share a single creator card request. The blog and channel results show up to ten entries, with the source and publication date. They do not reproduce the provider’s complete website. Telegram is limited to public broadcast content.", "",
-                  "[Original handler audit](original-281.csv) · [Instructions](../../OPERATOR.md)"]
+                  "[Original handler audit](original-281.csv) · [Project update](../../README.md)"]
         Path("phase1/private/original-verification.md").write_text("\n".join(lines)+"\n", encoding="utf-8")
         if not passing:
             raise SystemExit(1)

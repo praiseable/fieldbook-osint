@@ -61,7 +61,7 @@ def generate():
            "## Earlier review of the 281 unavailable forms","",
            "The archive supplied 276 browser launchers and five Breach Directory API forms in this group. Fieldbook keeps unavailable originals separate from the narrower actions below. That review added eight checks linked from 13 rows. Eight other rows already had alternative public checks. Each result must be reviewed before saving.",
            "",
-           "[All 281 rows](review-281.csv) · [Verification on this laptop](live-verification.md) · [Operator guide](../../OPERATOR.md)","",
+           "[All 281 rows](review-281.csv) · [Verification on this laptop](live-verification.md) · [Project update](../../README.md)","",
            "| Original row | New action | Required input |",
            "|---|---|---|",
            "| Username 18 | X excerpt | A public X status link |",

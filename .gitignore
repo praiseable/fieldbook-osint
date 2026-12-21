@@ -27,9 +27,7 @@ exports/
 **/.env*
 !**/.env.example
 /output/*
-!/output/Fieldbook-API-guide.html
-!/output/Fieldbook-Team-Report.md
 !/output/pdf/
 /output/pdf/*
-!/output/pdf/Fieldbook-Team-Report.pdf
+!/output/pdf/Fieldbook-Status.pdf
 /test-results/

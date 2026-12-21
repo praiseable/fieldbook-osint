@@ -1,65 +1,32 @@
 # Fieldbook
 
-Fieldbook is a single-user Windows research desk for collecting public sources, reviewing evidence, finding shared identifiers within a case and monitoring public topics. It runs on the local machine. A repository checkout contains no account credentials or case history.
+**Project update · 21 December 2026**  |  [Download the one-page PDF](output/pdf/Fieldbook-Status.pdf)
 
-[Project report (PDF)](output/pdf/Fieldbook-Team-Report.pdf) · [Editable report](output/Fieldbook-Team-Report.md) · [Verification register](docs/verification/README.md) · [Team backlog](docs/ROADMAP.md)
+One person can use Fieldbook on Windows to research public information, connect evidence and share a case report.
 
-## Run on Windows
+## What works today
 
-Use 64-bit Python 3.12 with tkinter, Node.js with npm, and a current browser. Edge is needed for the optional browser smoke test. From the repository root in PowerShell, run the following.
+The Research Desk, Library and Monitor share the same cases. You can save sources, see connections, follow public news and export reports.
 
-~~~powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-py -3.12 -m venv workers\.venv
-.\workers\.venv\Scripts\python.exe -m pip install -r workers\requirements.lock
-npm.cmd ci --ignore-scripts
-.\Start-Fieldbook.cmd
-~~~
+Three live searches returned 31 results on 18 December. SerpApi returned 6, YouTube 10 and CourtListener 15. We checked one search per service.
 
-Use [Start-Research-Library.cmd](Start-Research-Library.cmd) for the library or [Start-Monitor.cmd](Start-Monitor.cmd) for the monitor. Both use the same local case database. The server listens at http://127.0.0.1:8765. Use the launchers to pair the browser. Do not share one-time codes or pairing URLs. To stop the service use Stop-Fieldbook.cmd from this checkout.
+## The 746 forms on the original laptop
 
-If another Fieldbook installation is running, stop it before launching this copy on the same port. A launcher can otherwise pair to the existing installation. To test on a different port without touching the operator service, use the smoke test below.
+| Forms | Status | What it means |
+| ---: | --- | --- |
+| 311 | In the app | Some offer a substitute for the original search. |
+| 169 | Other actions | 135 open websites. The rest share controls or list sources. |
+| 266 | Unavailable | 255 are excluded for privacy or access reasons. The other 11 need review. |
 
-## What ships
+**For the team** · A fresh copy starts with 49 tools. The original collection, saved keys and case records stay on the owner’s laptop.
 
-The standalone library builds **49 rows** from independently implemented provider adapters. Configured accounts can add up to **64 more rows**. Provider availability and results depend on service access. No raw third-party archive HTML, media directories, operator credentials or case exports ship with this repository. The 746-form audit in the report describes the separate licensed installation.
+## What comes next
 
-For an offline walkthrough, create a training case, review the synthetic examples in [docs/examples](docs/examples), and try local entity normalization with [phase1/request.json](phase1/request.json). Read [the worker guide](workers/README.md) to run it at the command line. Use only trusted files and data you have permission to process.
+1. Test the full workflow on a second Windows laptop, from opening a case to exporting a report.
+2. Of 64 forms that need accounts, 28 are set up. Test each one and check access for the remaining 36, already counted under other actions.
+3. Get access and test direct monitoring on X, Facebook, Instagram, Reddit and TikTok. All five are pending.
+4. Check how often Fieldbook correctly matches records and rates the tone of headlines. Review both by hand until accuracy is clear.
 
-## Test before making changes
+---
 
-~~~powershell
-.\Verify-Team.ps1
-node team-smoke.cjs
-~~~
-
-The first command uses a temporary database. The second uses Edge, an isolated profile and port 8893. It exercises the Research Library, the worker health probe and the monitor without submitting a search. The reference archive suites, historical screenshots and live provider checks have separate prerequisites. See [verification notes](docs/verification/README.md).
-
-## Code map
-
-~~~mermaid
-flowchart LR
-  A[Research desk and library] --> C[FastAPI on loopback]
-  B[Case monitor] --> C
-  C --> D[SQLite cases and evidence]
-  C --> E[Python worker processes]
-  C --> F[Provider adapters]
-  F --> G[Approved public sources]
-  C --> H[JSON and PDF exports]
-  I[Windows account protection] --> J[Local credentials and snapshots]
-~~~
-
-- `web/` contains the current layout and interactions. Keep the two existing views and case handoff stable. Older root HTML prototypes are historical.
-- `server.py`, `access.py` and `pipeline.py` serve the desk, session and bounded jobs.
-- `collection.py`, `portable_catalog.py`, `zip_access.py` and `sources.py` route provider requests.
-- `monitor.py`, `social.py`, `pulse.py` and `briefing.py` implement monitoring, source distinctions and reporting.
-- [Operator guide](OPERATOR.md) and [API setup](API-SETUP.md) describe the reference installation. Use a separate approved account per developer. Never paste account secrets into a case, issue or pull request.
-
-## Additional reference material
-
-[Historical social API guide](output/Fieldbook-API-guide.html) includes an interactive cost estimate. Verify current provider terms and prices before budgeting. Read the [source review](phase1/Sources.md), [schema](phase1/contract.json) and [original design](phase1/Blueprint.md) as development context.
-
-## Release scope
-
-Private collaboration only. See [security and data handling](SECURITY.md), [rights and exclusions](NOTICE.md) and [contribution workflow](CONTRIBUTING.md). Public release requires a licensing decision. Historical design proposals and integration reviews describe options and former counts. The current tests and this guide define the standalone release.
+On a configured Windows laptop, open [Start-Fieldbook.cmd](Start-Fieldbook.cmd) to begin. [Sharing and credits](NOTICE.txt)

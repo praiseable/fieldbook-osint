@@ -9,7 +9,7 @@ from pulse import annotate
 
 
 def main():
-    out = Path(__file__).parent / "docs" / "examples"
+    out = Path(__file__).parent / "output" / "examples"
     out.mkdir(parents=True, exist_ok=True)
     titles = [
         'New river survey begins in Canada',

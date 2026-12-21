@@ -1,0 +1,13 @@
+Fieldbook | Sharing and credits
+
+This project is private. No open-source license has been selected for
+the application. Review the project's license, third-party permissions
+and provider terms before any public release.
+
+The supplied 2024 Michael Bazzell collection is subject to restrictions
+on redistribution and commercial use. Keep the original archive,
+extracted pages, generated inventory and private reviews on the owner's
+machine. The shared library uses independently written tools.
+
+See MAP-NOTICES.txt for map data credits and terms. The dependencies
+retain the licenses and notices included in their distributions.

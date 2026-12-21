@@ -316,7 +316,7 @@ def asset(name:str):
         return FileResponse(ROOT/"web"/name)
     if name=="hls.min.js":
         return FileResponse(ROOT/"node_modules/hls.js/dist/hls.min.js")
-    if name not in {"index.html","app.js","style.css","inventory.js","desk.js","desk.css","studio.js","studio.css","network.js","architecture.html","research.js","research.css"}: raise HTTPException(404)
+    if name not in {"index.html","app.js","style.css","inventory.js","desk.css","studio.css","network.js","research.css"}: raise HTTPException(404)
     if name == "inventory.js" and not (ROOT/name).is_file():
         return Response("const audit = {files: []};", media_type="text/javascript")
     return FileResponse(ROOT/name)
