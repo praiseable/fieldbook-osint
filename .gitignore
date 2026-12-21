@@ -26,8 +26,5 @@ exports/
 .fieldbook-*
 **/.env*
 !**/.env.example
-/output/*
-!/output/pdf/
-/output/pdf/*
-!/output/pdf/Fieldbook-Status.pdf
+/output/
 /test-results/

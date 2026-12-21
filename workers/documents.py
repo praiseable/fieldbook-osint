@@ -4,14 +4,13 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 
 from jsonschema import Draft202012Validator as Validator
 from .core import ROOT
 
-SCHEMA = json.loads(Path(__file__).with_name("file-contract.json").read_text())
+SCHEMA = json.loads((ROOT / "workers/contracts/file-contract.json").read_text())
 REQUEST = Validator(SCHEMA["$defs"]["request"])
 RESULT = Validator(SCHEMA["$defs"]["result"], format_checker=Validator.FORMAT_CHECKER)
 MAX = 10 * 1024 * 1024

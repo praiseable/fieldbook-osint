@@ -14,7 +14,7 @@ from .evidence import combine
 
 
 def sample():
-    return json.loads((ROOT/"phase1/request.json").read_text())
+    return json.loads((ROOT/"workers/contracts/request.json").read_text())
 
 
 def request(kind, value, region=None):

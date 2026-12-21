@@ -7,7 +7,7 @@ form.onsubmit=async event=>{
  try{
  const res=await fetch("/access/open",{method:"POST",headers:{"Content-Type":"application/json","X-Fieldbook":"1"},body:JSON.stringify({code:input.value.trim()})});
  if(res.ok)location.replace(destination);
- else statusText.textContent=res.status===429?"Try again in one minute.":"Invalid or expired code. Run Unlock-Code.cmd for a new one.";
+ else statusText.textContent=res.status===429?"Try again in one minute.":"Invalid or expired code. Run tools/windows/Unlock-Code.cmd for a new one.";
  }catch{statusText.textContent="Start Fieldbook and try again."}
 };
 if(location.hash.startsWith("#pair=")){

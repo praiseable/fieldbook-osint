@@ -10,7 +10,7 @@ from jsonschema import Draft202012Validator as Validator
 from . import entities
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA = json.loads((ROOT / "phase1/contract.json").read_text(encoding="utf8"))
+SCHEMA = json.loads((ROOT / "workers/contracts/contract.json").read_text(encoding="utf8"))
 REQUEST = Validator(SCHEMA["$defs"]["request"])
 RESULT = Validator(SCHEMA["$defs"]["result"], format_checker=Validator.FORMAT_CHECKER)
 

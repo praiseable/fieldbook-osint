@@ -7,8 +7,8 @@ import sys
 import warnings
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from saved_page import SavedPage
-from extraction import extract
+from fieldbook.cases.saved_page import SavedPage
+from fieldbook.cases.extraction import extract
 
 
 def office(buf):
