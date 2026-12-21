@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fieldbook | OSINT desk</title><link rel="stylesheet" href="desk.css">
+<header><strong>◈ &nbsp; FIELDBOOK</strong><span>OSINT desk</span><a href="/index.html" target="_blank" rel="noopener">Tool archive ↗</a></header>
+<main>
+<div class="bar"><label>Active case<select id="cases"></select></label><button id="create">+ New case</button><button id="download">Export JSON</button><button id="print">Print / PDF</button></div>
+<h1 id="title"></h1><p id="stats"></p>
+<div class="layout">
+<section id="workspace">
+<small>01 &nbsp; COLLECT</small><h2>Analyze a source</h2>
+<nav><button data-mode="text">Text</button><button data-mode="file">File</button><button data-mode="phone">Phone</button><button data-mode="search">Public search</button></nav>
+<p id="hint"></p>
+<form id="analysis" autocomplete="off">
+<textarea id="text" rows="7" maxlength="80000" placeholder="Paste a public article, excerpt or research note"></textarea>
+<input type="file" id="file" hidden>
+<input id="phone" type="tel" maxlength="40" hidden placeholder="+92 … or a national number">
+<input id="region" hidden maxlength="2" value="PK" aria-label="Two-letter region">
+<input id="search" type="search" maxlength="200" hidden placeholder="Topic, title or DOI">
+<button class="primary" id="go">Analyze</button></form>
+<p role="status" id="status"></p><div id="preview"></div>
+<form id="record" hidden autocomplete="off">
+<label>Source URL or description<input id="source" required maxlength="1500"></label>
+<label>Assessment and notes<textarea id="note" rows="3" maxlength="8000"></textarea></label>
+<button class="primary">Save to case</button></form>
+</section>
+<section><small>02 &nbsp; REVIEW</small><h2>Evidence log</h2>
+<input type="search" id="filter" placeholder="Filter sources, findings or notes">
+<div id="links"></div><div id="log"></div></section>
+</div></main><script src="/desk.js"></script></html>

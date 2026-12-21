@@ -1,0 +1,372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "enum": [
+            "1.0"
+          ]
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "seeds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "phone",
+                  "email",
+                  "ip",
+                  "domain"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "region": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "value",
+              "region"
+            ],
+            "additionalProperties": false,
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "phone"
+                },
+                "value": {
+                  "not": {
+                    "pattern": "^\\+"
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "region": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "maxItems": 25,
+          "minItems": 1
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "normalize",
+              "phone_metadata",
+              "email_domain",
+              "evidence_match"
+            ]
+          },
+          "maxItems": 200,
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "version",
+        "case_id",
+        "request_id",
+        "source_id",
+        "seeds",
+        "modules"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "enum": [
+            "1.0"
+          ]
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "job_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "partial",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              "kind": {
+                "enum": [
+                  "phone",
+                  "email",
+                  "ip",
+                  "domain"
+                ]
+              },
+              "canonical": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 254
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "canonical"
+            ],
+            "additionalProperties": false,
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "phone"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "canonical": {
+                  "pattern": "^\\+[1-9][0-9]{1,14}$"
+                }
+              }
+            }
+          },
+          "maxItems": 200
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "entity_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              "module": {
+                "enum": [
+                  "normalize",
+                  "phone_metadata",
+                  "email_domain",
+                  "evidence_match"
+                ]
+              },
+              "module_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "attribute": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              },
+              "basis": {
+                "enum": [
+                  "submitted",
+                  "parsed",
+                  "metadata",
+                  "derived"
+                ]
+              },
+              "source_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              "observed_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "entity_id",
+              "module",
+              "module_version",
+              "attribute",
+              "value",
+              "basis",
+              "source_id",
+              "observed_at"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 200
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              "predicate": {
+                "enum": [
+                  "email_domain",
+                  "co_mentioned"
+                ]
+              },
+              "target": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              "source_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              }
+            },
+            "required": [
+              "subject",
+              "predicate",
+              "target",
+              "source_id"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 200
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "module": {
+                "enum": [
+                  "normalize",
+                  "phone_metadata",
+                  "email_domain",
+                  "evidence_match"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "completed",
+                  "skipped",
+                  "failed",
+                  "cancelled"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  null,
+                  "invalid_input",
+                  "missing_key",
+                  "timeout",
+                  "rate_limited",
+                  "challenge",
+                  "disabled",
+                  "unsupported",
+                  "internal_error",
+                  "limit",
+                  "cancelled"
+                ]
+              }
+            },
+            "required": [
+              "module",
+              "status",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "version",
+        "case_id",
+        "request_id",
+        "job_id",
+        "status",
+        "entities",
+        "observations",
+        "edges",
+        "runs"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/result"
+    }
+  ]
+}

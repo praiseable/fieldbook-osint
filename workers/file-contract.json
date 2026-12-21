@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "enum": [
+            "1.0"
+          ]
+        },
+        "case_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "content_base64": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 13981016,
+          "contentEncoding": "base64"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "case_id",
+        "request_id",
+        "source_id",
+        "content_base64"
+      ]
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "enum": [
+            "1.0"
+          ]
+        },
+        "case_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10485760
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "partial"
+          ]
+        },
+        "reason": {
+          "enum": [
+            null,
+            "timeout",
+            "unsupported",
+            "invalid_input",
+            "limit",
+            "internal_error"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "PDF",
+            "PNG",
+            "JPEG",
+            "GIF",
+            "WEBP",
+            "HTML",
+            "Text",
+            "Binary",
+            "DOCX",
+            "XLSX",
+            "PPTX"
+          ]
+        },
+        "metadata": {
+          "type": "object",
+          "maxProperties": 32,
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 600
+          }
+        },
+        "excerpt": {
+          "type": "string",
+          "maxLength": 3500
+        },
+        "references": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "uniqueItems": true
+        },
+        "extracted": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "phones": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 320
+              },
+              "maxItems": 50
+            },
+            "dates": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 320
+              },
+              "maxItems": 50
+            },
+            "DOIs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 320
+              },
+              "maxItems": 50
+            },
+            "emails": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 320
+              },
+              "maxItems": 50
+            },
+            "addresses": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 320
+              },
+              "maxItems": 50
+            },
+            "domains": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 320
+              },
+              "maxItems": 50
+            }
+          }
+        },
+        "md5": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "case_id",
+        "request_id",
+        "source_id",
+        "sha256",
+        "size",
+        "observed_at",
+        "status",
+        "reason",
+        "kind",
+        "metadata",
+        "excerpt",
+        "references"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/result"
+    }
+  ]
+}

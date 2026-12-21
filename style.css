@@ -1,0 +1,17 @@
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#163435;font:16px/1.5 "Segoe UI",sans-serif}
+header{background:#102e33;color:white;padding:20px 6%;display:flex;justify-content:space-between;letter-spacing:2px}header span{color:#93e8bb;letter-spacing:0;font-size:14px}
+main{width:min(94%,960px);margin:42px auto}small{color:#086859;font-weight:700;letter-spacing:2px}
+h1,h2{letter-spacing:-.04em;margin:6px 0;font-size:clamp(32px,5vw,46px)}h2{font-size:28px;margin-top:24px}
+p{margin:6px 0 18px;color:#486464}section,article,.scroll{background:white;border:1px solid #d5e2df;border-radius:14px;padding:24px}
+section p:last-child{margin-bottom:0;font-size:14px}label{display:block;font-weight:600;margin-bottom:8px}
+.line,nav{display:flex;gap:10px;flex-wrap:wrap}.iti,#query{flex:1;min-width:210px}#tel{width:100%}
+input,button,select{font:inherit;padding:11px 16px;border-radius:8px;border:1px solid #aac2bd;background:white;color:inherit}
+button{cursor:pointer;font-weight:600}button:hover{background:#e5f4ee}form .line > button:first-of-type,[aria-pressed=true]{background:#086859;color:white;border-color:#086859}
+output{display:block;background:#e8f6ef;padding:14px;margin:18px 0 10px;border-radius:8px;overflow-wrap:anywhere}
+nav{margin:34px 0 24px;border-bottom:1px solid #c6d9d5;padding-bottom:16px}
+.scroll{overflow:auto;max-height:520px;padding:0}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:12px;border-bottom:1px solid #e4edeb;text-align:right}th{background:#e2eeea;position:sticky;top:0}td:first-child,th:first-child{text-align:left}summary{cursor:pointer}code{display:block;max-width:260px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:8px}.wide{grid-column:span 2;background:#12383b;color:white}.grid b{display:block}.grid i{font:600 20px "Segoe UI";color:#086859}article{padding:16px;overflow-wrap:anywhere}
+@media print{header,nav,main>section,main>p,main>h1,main>small,#catalog{display:none}#plan{display:block}main{margin:0}article,section{padding:7px}.wide{color:black}body{font-size:13px}}
+
+.portal-links{margin-bottom:24px}
+.portal-links a{display:inline-block;margin:0 16px 4px 0;color:#056352;font-weight:600}

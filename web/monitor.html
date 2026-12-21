@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fieldbook · Monitor</title>
+<link rel="stylesheet" href="/monitor.css">
+<script defer src="/social.js"></script>
+<script defer src="/monitor.js"></script>
+</head>
+<body>
+<aside>
+  <div class="brand">
+    <svg viewBox="0 0 44 46" width="37" height="40" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true">
+      <path d="M4 6l18 8L40 6v15c0 10-8 17-18 21C12 38 4 31 4 21Z"/>
+      <path d="M4 6l18 20L40 6M18 30l4 4 4-4" stroke="#52d9c0"/>
+      <circle cx="13" cy="21" r="3" fill="#52d9c0" stroke="none"/><circle cx="31" cy="21" r="3" fill="#52d9c0" stroke="none"/>
+    </svg>Fieldbook
+  </div>
+  <nav aria-label="Main">
+    <small>Workspace</small>
+    <button data-view="trends" data-icon="pulse">Top trends</button>
+    <button data-view="social" data-icon="globe">Social</button>
+    <button data-view="cases" data-icon="folder">Cases</button>
+    <button data-view="portfolio" data-icon="layers">Portfolio</button>
+    <button data-view="schedules" data-icon="time">Schedules</button>
+    <a id="desk" href="/" data-icon="desk">Research desk</a>
+    <a id="toolsLink" href="/?library=Search" data-icon="article">Research Library</a>
+  </nav>
+  <div class="recent"><small>Recent cases</small><div id="recent"></div></div>
+  <div class="local"><span><i></i> Local workspace</span><button data-action="lock" data-icon="lock">Lock</button></div>
+</aside>
+<main>
+  <header><div class="crumb">Monitor <span>/</span> <b id="crumb">Top trends</b></div>
+    <div class="actions"><button id="reload" data-icon="refresh" data-action="refresh">Refresh</button>
+      <button class="primary" id="create" data-icon="plus" data-action="new">New case</button></div>
+  </header>
+  <div id="alert" role="status" hidden></div>
+  <div id="page"><div class="loading">Opening workspace…</div></div>
+</main>
+<dialog id="dialog" aria-labelledby="modalHeading"><div id="dialogBody"></div></dialog>
+</body></html>

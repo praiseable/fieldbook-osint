@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Fieldbook • Offline inventory</title>
+<link rel="stylesheet" href="node_modules/intl-tel-input/build/css/intlTelInput.css">
+<link rel="stylesheet" href="style.css">
+<header><b>◈ &nbsp; FIELDBOOK</b><span>Offline inventory</span></header>
+<main>
+<section class="portal-links" aria-label="Fieldbook portals">
+<b>Open Fieldbook</b>
+<p>For the full portal, run Start-Fieldbook.cmd or Start-Research-Library.cmd in the OSINT folder. This page contains the offline phone validator and file inventory.</p>
+<a href="http://127.0.0.1:8765/">Research desk</a>
+<a href="http://127.0.0.1:8765/?library=Search">Research Library</a>
+<a href="http://127.0.0.1:8765/?library=pending">Unavailable now</a>
+<a href="http://127.0.0.1:8765/monitor">Case monitor</a>
+</section>
+<small>01 &nbsp; / &nbsp; NUMBERING PLAN</small>
+<h1>Phone validation</h1>
+<p>Check a national or international number against local numbering rules.</p>
+<section>
+<form id="check" autocomplete="off"><label for="tel">Phone number</label>
+<div class="line"><input id="tel" type="tel" required maxlength="40"><button>Validate</button><button type="reset">Clear</button></div></form>
+<output id="result" aria-live="polite">Choose a country or include the international prefix.</output>
+<p>Format validity cannot confirm ownership, activity or physical location.</p>
+</section>
+<nav><button id="library" aria-pressed="true">Archive inventory</button><button id="design" aria-pressed="false">Architecture &amp; design</button></nav>
+<div id="catalog">
+<h2>Research Library inventory</h2><p id="totals"></p>
+<div class="line"><input type="search" id="query" placeholder="Filter by filename or SHA-256" aria-label="Filter by filename or SHA-256"><select id="group" aria-label="File category"><option>All files</option><option>Pages</option><option>Streams</option><option>Assets</option></select></div>
+<p id="matches" aria-live="polite"></p>
+<div class="scroll"><table><thead><tr><th>File / expand for hash</th><th>Forms</th><th>Window opens</th><th>Script imports</th><th>Frames</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>Static counts include references that may never execute. Script imports can be local. Original pages remain in the private archive.</p>
+</div>
+<div id="plan" hidden>
+<small>02 &nbsp; / &nbsp; COMPONENTS</small><h2>Local architecture</h2>
+<div class="grid"><article><b>Private source</b>tools.zip · read only</article><article><b>Operator input</b>Number + region</article>
+<i>↓</i><i>↓</i>
+<article><b>Build time · Python</b>HTML parser + SHA-256</article><article><b>Run time · JavaScript</b>intl-tel-input + bundled utilities</article>
+<i>↓</i><i>↓</i>
+<article><b>inventory.js</b>Paths, hashes, counts</article><article><b>In memory</b>Validity + E.164 + display format</article>
+<i>↓</i><i>↓</i><article class="wide"><b>Fieldbook · local browser</b>Search files and validate numbers independently. No server or shared number store.</article></div>
+<h2>Validation flow</h2>
+<div class="grid"><article class="wide"><b>Submit</b>Check characters and length, then parse with selected region</article>
+<i>↓ Invalid</i><i>↓ Valid</i><article><b>Explain</b>Correct the input or region</article><article><b>Format</b>Return E.164 and international display</article><i>↓</i><i>↓</i><article class="wide"><b>Edit or clear</b>Discard previous output</article></div>
+<h2>Integration boundaries</h2>
+<section><b>Optional clients</b><p>PHP, Objective-C and Swift clients can implement the same validation contract and run shared fixtures. No client needs all three libraries.</p>
+<b>Excluded from runtime</b><p>Phunter, SearchPhone and X-osint remain reference projects. No external account searches, API keys or automatic submissions. GitHub topics are discovery indexes.</p></section>
+</div></main>
+<script src="node_modules/intl-tel-input/build/js/intlTelInputWithUtils.min.js"></script>
+<script src="inventory.js"></script><script src="app.js"></script></html>

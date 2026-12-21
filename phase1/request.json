@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "case_id": "case_1",
+  "request_id": "r1",
+  "source_id": "doc_1",
+  "seeds": [
+    {
+      "kind": "phone",
+      "value": "+12025550123",
+      "region": null
+    },
+    {
+      "kind": "email",
+      "value": "editor@example.org",
+      "region": null
+    },
+    {
+      "kind": "ip",
+      "value": "192.0.2.1",
+      "region": null
+    },
+    {
+      "kind": "domain",
+      "value": "example.org",
+      "region": null
+    }
+  ],
+  "modules": [
+    "normalize",
+    "email_domain"
+  ]
+}

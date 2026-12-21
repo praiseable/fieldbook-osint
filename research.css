@@ -1,0 +1,35 @@
+body{background:#f2f5f7;color:#193440}
+header{background:#112f39;letter-spacing:.15px;gap:18px}
+header strong{letter-spacing:2.5px}header #health{margin-left:auto}
+header #catalogButton{background:#d9f4e8;border:0;font-size:14px;color:#145745}
+main{width:min(1300px,94%)}
+.layout{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+section{box-shadow:0 5px 16px #223c4506;border:1px solid #dce5e9}
+h1{font-size:34px;letter-spacing:-1.1px}
+h2{letter-spacing:-.6px}small{font-size:12px}
+nav{gap:6px;padding:6px;background:#eef4f4;border-radius:10px}
+nav button{padding:7px 10px;font-size:14px;background:transparent;border:0}
+#go,#record button{padding:12px 24px}
+#hint,#stats,#recipients,#log p,#results p,#stations p{font-size:14px;line-height:1.45}
+#hint{margin:14px 0}
+#providers,#categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;padding:14px 0}
+#categories{max-height:370px;overflow:auto}#categories button{display:block;text-align:left;font-size:14px}
+#categories span{display:block;font-weight:400;font-size:13px;color:#47606c;margin-top:6px}
+#directory{margin-bottom:24px}
+#providers input{width:auto;margin-right:7px;accent-color:#126d5d}
+#providers label{font-size:13px;margin:0}
+#selection{margin:7px 0;padding:7px 0;border:0;color:#116654;font-size:14px}
+#recipients{margin:0 0 6px;padding:9px 11px;background:#e3f4ec;color:#235a50;border-radius:6px;font-size:13px}
+#results,#stations{max-height:450px;overflow:auto;padding-right:6px}
+#results details{background:#f7fafb;border:1px solid #e1eaed;border-radius:10px;padding:12px}
+#results summary{font-weight:600;color:#196554}
+#results article,#stations article{padding:12px 0;margin-top:8px}
+#results article p,#stations article p{margin:4px 0 8px}
+#results article button,#stations button{display:inline-block;margin:0 0 0 8px;font-size:13px;padding:6px 12px}
+#results article button:last-child{background:#e1f4ec;color:#11624f}
+#results small{display:block}#workspace a,#log a{font-size:14px;display:inline-block;margin:7px 10px 7px 0}
+#manual a{margin-bottom:0}#log #links{font-size:14px}
+#log article>b{display:block}#log button{margin-top:8px}
+#preview pre{background:#edf6f2}#workspace summary:focus-visible,button:focus-visible{outline:3px solid #ce8327}
+#stations button{margin-left:12px}#workspace #analysis button[hidden]{display:none!important}
+@media(max-width:900px){.layout{grid-template-columns:1fr}header{gap:8px;padding:12px}header #catalogButton,header #health{padding:7px;font-size:12px}header span{display:none}section{padding:16px}#providers{grid-template-columns:1fr}nav button{font-size:13px}#map{max-width:100%}main{margin:16px auto}}

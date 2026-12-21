@@ -1,0 +1,91 @@
+{
+  "version": "1.0",
+  "case_id": "case_1",
+  "request_id": "r1",
+  "job_id": "job_1",
+  "status": "completed",
+  "entities": [
+    {
+      "kind": "phone",
+      "id": "e0",
+      "canonical": "+12025550123"
+    },
+    {
+      "kind": "email",
+      "id": "e1",
+      "canonical": "editor@example.org"
+    },
+    {
+      "kind": "ip",
+      "id": "e2",
+      "canonical": "192.0.2.1"
+    },
+    {
+      "kind": "domain",
+      "id": "e3",
+      "canonical": "example.org"
+    }
+  ],
+  "observations": [
+    {
+      "entity_id": "e0",
+      "module": "normalize",
+      "module_version": "1.0",
+      "attribute": "canonical",
+      "value": "+12025550123",
+      "basis": "parsed",
+      "source_id": "doc_1",
+      "observed_at": "2026-12-16T10:00:00Z"
+    },
+    {
+      "entity_id": "e1",
+      "module": "normalize",
+      "module_version": "1.0",
+      "attribute": "canonical",
+      "value": "editor@example.org",
+      "basis": "parsed",
+      "source_id": "doc_1",
+      "observed_at": "2026-12-16T10:00:00Z"
+    },
+    {
+      "entity_id": "e2",
+      "module": "normalize",
+      "module_version": "1.0",
+      "attribute": "canonical",
+      "value": "192.0.2.1",
+      "basis": "parsed",
+      "source_id": "doc_1",
+      "observed_at": "2026-12-16T10:00:00Z"
+    },
+    {
+      "entity_id": "e3",
+      "module": "normalize",
+      "module_version": "1.0",
+      "attribute": "canonical",
+      "value": "example.org",
+      "basis": "parsed",
+      "source_id": "doc_1",
+      "observed_at": "2026-12-16T10:00:00Z"
+    }
+  ],
+  "edges": [
+    {
+      "subject": "e1",
+      "predicate": "email_domain",
+      "target": "e3",
+      "source_id": "doc_1"
+    }
+  ],
+  "runs": [
+    {
+      "module": "normalize",
+      "status": "completed",
+      "reason": null
+    },
+    {
+      "module": "email_domain",
+      "status": "completed",
+      "reason": null
+    }
+  ]
+}

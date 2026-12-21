@@ -1,0 +1,137 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fieldbook | OSINT desk</title><link rel="stylesheet" href="node_modules/intl-tel-input/build/css/intlTelInput.css"><link rel="stylesheet" href="desk.css"><link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="research.css"><link rel="stylesheet" href="workbench.css"><header><strong>◈ &nbsp; FIELDBOOK</strong><span>OSINT desk</span><button id="monitorLink">Case monitor</button><button id="health">Checking workers</button><button id="catalogButton">Research Library</button><button id="lockDesk">Lock</button></header>
+<main><div id="modules" hidden></div>
+<div class="bar"><label>Active case<select id="cases"></select></label><button id="create">+ New case</button><button id="download">Export JSON</button><button id="print">Export PDF</button><button id="manage">Case history</button></div>
+<section hidden id="casePanel"><div class="bar"><h2>History &amp; recovery</h2><button id="backup">Back up all cases</button></div>
+<p id="backupStatus" role="status">Backups are protected with this Windows account. Deleted records remain recoverable.</p>
+<h3>Trash</h3><div id="trash"></div><details><summary>Recent activity</summary><div id="events"></div></details></section>
+<h1 id="title"></h1><p id="stats"></p>
+<section id="directory" hidden><small>FIELDBOOK &nbsp; / &nbsp; RESEARCH DESK</small><h2>Research Library</h2>
+<div class="bar"><button id="catTab" class="active">Categories</button><button id="formsTab">Original forms</button><button id="providerTab">In-app providers</button><button id="pendingTab">Unavailable now</button><button id="exportCoverage">Coverage CSV</button></div>
+<p id="catalogHelp">Choose a category to open a workspace, or select Original forms to browse the library by page.</p>
+<div id="formIndex" hidden>
+<div id="zipLayout">
+<div id="zipPages" role="group" aria-label="Research Library pages"></div>
+<div id="zipResults">
+<div id="zipHeading"><h3 id="zipTitle"></h3><button id="resetForms">Clear filters</button></div>
+<p id="zipExplanation" hidden></p><div id="pendingReasons" hidden></div>
+<div class="bar"><select id="formPage" aria-label="Original page"><option value="">All pages</option></select><select id="formState" aria-label="Availability"><option value="">All statuses</option></select></div>
+<div id="scopeFilters"><label>Review outcome<select id="originalOutcome" aria-label="Original action outcome">
+<option value="">All</option><option>Live</option><option>Key required</option><option>Connection failed</option>
+<option>Provider access</option><option>Receiver access</option><option>Unsupported service</option><option>Excluded</option></select></label><label><input type="checkbox" id="insideOnly"> In-app including alternatives</label>
+<label><input type="checkbox" id="relatedOnly"> Related checks</label>
+<details id="zipHistory"><summary>Historical snapshots</summary>
+<small>These groups keep the forms from each earlier review, even when their status has changed.</small>
+<div><label><input type="checkbox" id="priorOnly"> Earlier 438</label>
+<label><input type="checkbox" id="latestOnly"> Earlier 312</label>
+<label><input type="checkbox" id="reviewOnly"> Earlier 283</label>
+<label><input type="checkbox" id="remainingOnly"> Earlier 281</label>
+<label><input type="checkbox" id="excludedBefore"> Earlier 266 excluded</label></div></details></div>
+<input id="formQuery" type="search" placeholder="Find a form by name, page or action">
+<p id="formCount" aria-live="polite"></p><div id="formRows"></div></div></div></div>
+<input type="search" id="catalogFilter" placeholder="Find a category, such as vehicle or images"><div id="categories"></div>
+<a href="/inventory.html" target="_blank" rel="noopener">Inspect original file inventory ↗</a></section>
+<details id="liveDesk">
+<summary>Live results <small>Publications, public records and advisories</small></summary>
+<p>Choose a source, enter a value or fill a public example, then select Search selected sources. Nothing is submitted when you choose a source.</p>
+<h3>Original forms · live</h3><div id="restoredCards"></div>
+<h3>Other live checks</h3><div id="liveCards"></div>
+</details>
+<div class="layout">
+<section id="workspace">
+<small>01 &nbsp; COLLECT</small><h2>Analyze a source</h2>
+<nav><button data-mode="search">Public search</button><button data-mode="capture">Web source</button><button data-mode="text">Text</button><button data-mode="file">File</button><button data-mode="records">Search export</button><button data-mode="phone">Phone</button><button data-mode="evidence">Search case</button><button data-mode="signals">Record checks</button><button data-mode="entities">Entities</button><button data-mode="utility">Utilities</button><button data-mode="media">Broadcasts</button></nav>
+<div id="routeInfo" hidden></div><p id="hint"></p>
+<form id="analysis" autocomplete="off">
+<div id="publicationBox" hidden>
+<label id="publicationLabel" for="publication">Public page name</label>
+<input id="publication" maxlength="50" placeholder="nasa" autocomplete="off" autocapitalize="none">
+<div id="publicationExample"></div>
+</div>
+<textarea id="text" rows="7" maxlength="80000" placeholder="Paste a public article, excerpt or research note"></textarea>
+<input type="file" id="file" hidden>
+<div id="recordSearch" hidden>
+<label>Authorized CSV or JSON export<input type="file" id="recordFile" accept=".csv,.json"></label>
+<label>Collection<select id="recordType"></select></label>
+<label>Column, key or phrase in each record<input id="recordField" maxlength="160" placeholder="Optional, such as published or comments"></label>
+<label>Text, date or phone number<input id="records" maxlength="160" placeholder="Value in the same record"></label>
+</div>
+<div id="evidenceBox" hidden>
+<label>Search this case<select id="matchKind">
+<option value="phrase">Exact phrase</option><option value="phone">Phone · including digit words</option>
+<option value="email">Email</option><option value="name">Name</option><option value="username">Credited handle</option>
+<option value="address">Address</option><option value="citations">Publication links</option>
+<option value="plate">Plate</option><option value="vehicle">VIN</option></select></label>
+<label>Value<input id="evidence" maxlength="180"></label>
+<label id="matchRegionLabel" hidden>Country for national numbers<input id="matchRegion" maxlength="2" value="PK"></label>
+</div>
+<div id="signalsBox" hidden>
+<label>Record type<select id="signalType">
+<option value="complaints">Reported calls · FTC or local complaints</option><option value="calls">Call history · frequency and duration</option>
+<option value="phone">Contact list · phone</option><option value="email">Contact list · email</option><option value="name">Directory · full name</option>
+<option value="username">Directory · username</option><option value="address">Directory · street address</option>
+<option value="activity">Community · activity by day</option><option value="posts">Community · posts</option>
+<option value="engagement">Community · engagement totals</option><option value="media">Community · media mix</option><option value="feedback">Community · feedback counts</option>
+<option value="privacy">Saved HTML · privacy indicators</option><option value="registration">Saved RDAP · domain dates</option>
+<option value="network">Saved RDAP · address registration</option>
+<option value="verdict">Saved VirusTotal · detection totals</option>
+<option value="country">Local IP dataset · country</option>
+<option value="blocklist">Local IP dataset · blocklist</option>
+<option value="redirect">Saved redirects · destination hosts</option>
+<option value="vehicle">Vehicle inventory · VIN</option><option value="plate">Vehicle inventory · plate</option></select></label>
+<label><span id="signalLabel">Number to compare</span><input id="signals" maxlength="180" placeholder="+1 202 555 0123"></label>
+<label id="regionLabel">Country for numbers without a prefix<input id="signalRegion" value="US" maxlength="2"></label>
+<label><span id="payloadLabel">Authorized file · CSV or JSON</span><input id="signalFile" type="file" accept=".csv,.json"></label>
+<label><span id="columnLabel">Match column override</span><input id="signalColumn" maxlength="180" placeholder="Automatic"></label>
+<p id="signalGuide"></p><div id="complaintLinks">
+<a href="https://www.ftc.gov/policy-notices/open-government/data-sets/do-not-call-data" target="_blank" rel="noreferrer">FTC complaint files ↗</a>
+<button id="sampleFTC" type="button" disabled>Check latest 50 FTC reports</button><p id="sampleHelp"></p></div>
+</div>
+<div id="phoneBox" hidden><input id="phone" type="tel" maxlength="40" aria-label="Phone number"><output id="e164"></output></div>
+<textarea id="entities" hidden rows="6" aria-label="Entities" placeholder="email editor@example.org&#10;domain example.org&#10;ip 192.0.2.1&#10;phone +12025550123"></textarea>
+<div id="research"><label for="preset">Source collection</label><select id="preset"></select>
+<details id="selection"><summary>Choose providers</summary><div id="providers"></div></details><p id="recipients"></p>
+<input id="search" type="search" maxlength="160" placeholder="Research topic">
+<label id="publisherLabel" hidden>Article keywords<input id="publisherTopic" maxlength="90" placeholder="Climate science"></label>
+<p id="providerHelp" hidden></p><div id="sampleBox" hidden></div>
+<label id="stampLabel" hidden>Capture nearest to date (optional)<input type="date" id="archiveStamp"></label>
+<label id="commentLabel" hidden>Filter public comments (optional)<input id="commentTerm" maxlength="120"></label>
+<p id="keyHelp" hidden></p>
+<div id="manual"></div></div>
+<div id="captureBox" hidden><label>Source type<select id="platform"></select></label><label>Public URL<input id="capture" placeholder="https://…"></label>
+<label>Publication date<input id="published" type="date"></label><label>Credited author or organization<input id="author" maxlength="180"></label>
+<div id="readerOffer" hidden></div>
+<label>Quoted passage or description<textarea id="quote" maxlength="8000" rows="4"></textarea></label></div>
+<div id="utilityBox" hidden><select id="tool" aria-label="Local converter"><option value="coordinates">Decimal coordinates → degrees, minutes, seconds</option><option value="youtube">YouTube video reference</option><option value="btcAddress">Bitcoin address checksum</option><option value="currency">Bitcoin → satoshis</option><option value="hash">Text digests and Base64</option><option value="compare">Compare two passages</option><option value="decode">Base64 → text</option></select>
+<label id="firstLabel" hidden>First passage<select id="leftSource"></select></label>
+<textarea id="utility" maxlength="8000" rows="3" placeholder="31.5204, 74.3587"></textarea>
+<div id="compareBox" hidden><label>Second passage<select id="rightSource"></select></label>
+<textarea id="otherText" rows="3" maxlength="8000" placeholder="Paste at least five words"></textarea>
+<p>Compare distinct five-word phrases, ignoring case and punctuation. Each passage is limited to 8,000 characters.</p></div></div>
+<div id="mediaBox" hidden><select id="broadcast" aria-label="Broadcast type"><option>Video</option><option>Radio</option></select>
+<div id="player" hidden></div><select id="broadcastSection" aria-label="Directory group"><option value="">All sections</option></select><input id="media" type="search" placeholder="Filter stations"><div id="stations"></div></div>
+<div id="launch" hidden>
+<label id="launchLabel" for="entry">Value</label><input id="entry" maxlength="500">
+<div id="range" hidden><label>From<input type="date" id="fromDate"></label><label>Through<input type="date" id="toDate"></label></div>
+<div id="linkOptions"></div><div id="destination"></div></div>
+<button class="primary" id="go">Analyze</button><button type="button" id="cancel" hidden>Cancel job</button></form>
+<p role="status" id="status"></p><div id="results"></div><div id="preview"></div>
+<form id="record" hidden autocomplete="off">
+<label>Source URL or description<input id="source" required maxlength="1500"></label>
+<label>Assessment and notes<textarea id="note" rows="3" maxlength="8000"></textarea></label>
+<button class="primary">Save to case</button></form>
+</section>
+<section><small>02 &nbsp; REVIEW</small><h2>Evidence log</h2>
+<input type="search" id="filter" placeholder="Filter sources, findings or notes">
+<select id="sort" aria-label="Sort records"><option value="desc">Newest first</option><option value="asc">Oldest first</option><option value="source">Source A–Z</option></select><div id="links"></div><div id="log"></div></section>
+</div>
+<section id="relations"><small>03 &nbsp; CORRELATE</small><h2>Case relationships</h2>
+<p>Explore a saved source or entity. Co-mentions show shared context, not identity.</p>
+<div class="bar"><input id="findNode" type="search" placeholder="Filter by label or type"><select id="focus" aria-label="Focus graph on"></select></div>
+<div id="graphArea"><div id="map"></div><div id="detail"></div></div>
+<div id="tableWrap"><table><thead><tr><th>Type</th><th>Entity or source</th><th>Records</th></tr></thead><tbody id="nodes"></tbody></table></div>
+</section></main>
+<script src="/node_modules/intl-tel-input/build/js/intlTelInputWithUtils.min.js"></script>
+<script src="/network.js"></script><script src="/research.js"></script><script src="/tools.js"></script><script src="/expanded.js"></script><script src="/inside.js"></script><script src="/publication.js"></script><script src="/studio.js"></script></html>
+
