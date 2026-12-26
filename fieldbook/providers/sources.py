@@ -310,7 +310,7 @@ def reputation(x:Phone):
         raise HTTPException(502,"No enterprise data available. Local findings retained.")
 
 
-def install(app):
+def install(app, on_result=None):
     @app.get("/api/sources")
     def sources():
         enabled=zip_access.ready()
@@ -343,7 +343,11 @@ def install(app):
         if "Incidents" in selected and len(selected)!=1:
             raise HTTPException(422,"Use the incident catalog by itself.")
         pending=[POOL.submit(search_one,n,x.text.strip(),x.stamp,x.term) for n in dict.fromkeys(x.providers)]
-        return [f.result() for f in pending]
+        results = [f.result() for f in pending]
+        if on_result:
+            for result in results:
+                on_result(result)
+        return results
 
     @app.post("/api/fcc")
     def fcc(x:Complaint):

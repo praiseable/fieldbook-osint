@@ -11,8 +11,16 @@ from urllib.parse import quote
 from fieldbook.providers.publication_reader import extract_feed, excerpt
 
 # Browser widgets are isolated viewers, never part of the server query pool.
-EMBEDS = {("Username", 19): "FacebookPage", ("Username", 20): "InstagramPage"}
+# Public listening details published by https://www.areg.org.au/remote-hf-rx
+# Only these named receivers may be framed. Never load addresses from the archive.
+RECEIVERS = (
+    {"label": "Australia · AREG 1", "origin": "http://kiwisdr.areg.org.au:8073"},
+    {"label": "Australia · AREG 2", "origin": "http://kiwisdr.areg.org.au:8074"},
+)
+EMBEDS = {("Username", 19): "FacebookPage", ("Username", 20): "InstagramPage",
+          ("Radio", 6): "KiwiSDR"}
 EMBED_DESCRIPTION = {
+    "KiwiSDR": "Tune a public AM broadcast in kHz on an AREG receiver in Australia. Live reception depends on distance, interference and available seats.",
     "FacebookPage": "View a known public Facebook Page in the official Page plugin. Personal profiles are unsupported.",
     "InstagramPage": "View the published Instagram card and post grid when the publisher permits embedding.",
 }
@@ -52,9 +60,9 @@ CARDS = {
     "YouTubeChannel": ("YouTube", "YouTube channel name or @handle", "YouTube",
                        "Open a public channel by its published URL name to see the channel title and recent releases."),
     "TelegramChannel": ("Telegram", "Public channel name", "telegram",
-                        "Read the public broadcast channel title and description. The connection previously timed out."),
+                        "Read a public broadcast channel’s title and description."),
     "TelegramPreview": ("Telegram", "Public channel name", "telegram",
-                        "Preview a public broadcast channel’s published messages. The connection previously timed out."),
+                        "Read the latest published messages from a public broadcast channel."),
     "EmailRep": ("EmailRep", "Sender address", "",
                  "Check the reputation and suspicious flag for one message sender. Sends the address to EmailRep."),
     "CleanTalk": ("CleanTalk", "Sender address", "",
@@ -68,7 +76,7 @@ ERRORS = {
     "broadcast": "A public broadcast channel preview was not available.",
     "sender": "Use one complete sender email address from a message you are authorized to check.",
     "sender_response": "The provider did not return a verifiable reputation result. Check your key, access and quota.",
-    "EmailRep": "EMAILREP_API_KEY is missing. No request was sent.",
+    "EmailRep": "An existing EMAILREP_API_KEY is required. EmailRep has paused new key issuance. No request was sent.",
     "CleanTalk": "CLEANTALK_API_KEY is missing. No request was sent.",
 }
 

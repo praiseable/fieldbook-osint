@@ -11,11 +11,14 @@ def public_routes():
             **live_results.DIRECT, **zip_providers.FORM_SOURCES, **zip_providers.RESTORED}
 
 
-def build(available):
+def build(available, verified=None):
     from fieldbook.library.collection import ROUTES
     from fieldbook.providers import zip_access
     cards = {**original_sources.CARDS, **live_results.CARDS, **zip_providers.CARDS, **zip_access.CARDS}
     routes = public_routes()
+    if verified:
+        from fieldbook.library.verification import CONDITIONAL
+        routes.update((pair, key) for pair, key in CONDITIONAL.items() if key in verified)
     routes.update((pair, key) for pair, key in zip_access.FORMS.items() if key in available)
     forms = []
     for (page, number), key in sorted(routes.items()):
@@ -28,9 +31,15 @@ def build(available):
                           url="", fallback="", opens=0, original_action="", original_task="",
                           excluded_before=False, related="", alternative="", original_note="",
                           last_review="", review="", baseline="", previous="", outcome=""))
+    forms.append(dict(page="Radio", number=6, label="AM receiver", controls="Receiver / Frequency in kHz", inputs=2,
+                      description=original_sources.EMBED_DESCRIPTION["KiwiSDR"], inside=True, status="Provider",
+                      mode="media", option="KiwiSDR", live="KiwiSDR", line=0, handler="KiwiSDR", original="Fieldbook adapter",
+                      needed_key="", url="", fallback="", opens=0, original_action="KiwiSDR", original_task="AM tuning",
+                      excluded_before=False, related="", alternative="", original_note="", last_review="", review="",
+                      baseline="", previous="", outcome="Live"))
     counts = Counter(f["page"] for f in forms)
     pages = [dict(name=name, mode=target, option=option, detail=detail, forms=counts[name])
              for name, (target, option, detail) in ROUTES.items()
-             if target and target != "media" and name != "index"]
+             if target and (target != "media" or name == "Radio") and name != "index"]
     return dict(pages=pages, media=[], forms=forms, portable=True)
 

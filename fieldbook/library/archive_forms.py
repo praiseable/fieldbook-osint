@@ -104,6 +104,8 @@ def action(page,i,label):
         return route("Local","utility",name,"Open local converter")
     if (page,i) in orig.EMBEDS:
         name=orig.EMBEDS[page,i]
+        if name=="KiwiSDR":
+            return route("Provider","media",name,orig.EMBED_DESCRIPTION[name])
         return route("Provider","publication",name,orig.EMBED_DESCRIPTION[name])
     if (page,i) in orig.VERIFIED or (page,i) in orig.COLLECTIONS:
         name=orig.VERIFIED.get((page,i)) or orig.COLLECTIONS[page,i]
@@ -133,7 +135,6 @@ def action(page,i,label):
     if page=="Video":return route("Directory","media","Video","Choose an original video reference")
     if page=="Radio":
         if i<=4:return route("Provider","radio",str(i),"Radio Browser station search")
-        if i==6:return route("Unavailable",description="Remote receiver control excluded")
         return route("Directory","media",str(i),"Browse this broadcast category")
     if page=="API" and label=="Telnyx":
         return route("Requires credentials","phone","","Alternative service for enrolled US enterprise numbers only.")
@@ -200,7 +201,7 @@ def inspect_forms(root,manifest):
                           "Email":"email","Vehicle":"plate" if i<=4 else "vehicle"}.get(page,"")
                 if page=="Communities" and "username" in item["controls"].lower():fallback="username"
             delivery=route["mode"]
-            inside=delivery in {"publication","search","utility","convert","radio","phone","records","signals","evidence"}
+            inside=route["option"]=="KiwiSDR" or delivery in {"publication","search","utility","convert","radio","phone","records","signals","evidence"}
             rows.append(dict(page=page,number=i,inside=inside,excluded_before=(page,i) in excluded_before,last_review=last_review.get((page,i),""),
                              related="" if audit["original_action"] else RELATED.get((page,i),""),review=review.get((page,i),""),
                              live=orig.LIVE_FORMS.get((page,i),orig.COLLECTIONS.get((page,i),DIRECT.get((page,i),""))),alternative=ALTERNATIVES.get((page,i),""),baseline=baseline.get((page,i),""),previous=prior.get((page,i),""),fallback=fallback,**audit,**item,**route))

@@ -64,7 +64,6 @@ NOTES = {
     ("Username", 18): ("Provider access", "The official X timeline widget returned a rate-limit message for a public organization. No timeline was verified."),
     ("Domain", 73): ("Provider access", "Spam.org requires its API for automation. The web form returned HTTP 403. No approved API access details are configured."),
     ("Username", 17): ("Provider access", "Linktree restricts automated profile collection. No authorized feed for this operation was verified."),
-    ("Radio", 6): ("Receiver access", "The selected frequency goes to a third-party radio receiver. No authorized receiver integration is configured."),
     ("Videos", 14): ("Unsupported service", "The ZIP delegates downloads to a third-party website. No authorized provider download interface was verified."),
     ("Username", 27): ("Provider access", "The Reddit example returned a generic page without the requested content."),
     ("Communities", 44): ("Provider access", "The eBay public sample was refused with HTTP 403. No authenticated access was used."),
@@ -79,9 +78,12 @@ def review(page, number, label, previous_reason):
     elif pair in orig.VERIFIED:
         outcome, note = "Live", orig.CARDS[key][3]
     elif pair in orig.BLOCKED:
-        outcome, note = "Connection failed", orig.CARDS[key][3]
+        outcome, note = "Connection failed", orig.CARDS[key][3] + " The original connection timed out. Retry to verify access."
     elif pair in orig.KEYED:
         outcome, note = "Key required", orig.CARDS[key][3] + " Live response unverified."
+        if key == "EmailRep":
+            note += " EmailRep currently accepts existing keys only."
+        note += " Use tools/windows/Configure-Sender-Keys.cmd and confirm a check."
     elif pair in NOTES:
         outcome, note = NOTES[pair]
     else:

@@ -16,6 +16,10 @@ const cp=require("node:child_process"),port="8879",base="http://127.0.0.1:"+port
    "    for field in list(vault.OWNER)+[k for n in social.CONNECTIONS.values() for k in n[3]]: os.environ.pop(field,None)",
    "    vault.store('serpapi',{'SERPAPI_KEY':'fictional-local-fixture'})",
    "    sources.fetch=fake",
+   "    def channel(url):",
+   "        assert url=='https://t.me/newsroom'",
+   "        return '<div class=tgme_page_title>Sample bulletin</div><div class=tgme_page_extra>120 subscribers</div>'",
+   "    sources.originals.read_page=channel",
    "    runpy.run_module('fieldbook.server',run_name='__main__')"
  ].join("\n")]:["-m","fieldbook.server"];
  const s=cp.spawn(python,args,{env:{...process.env,FIELDBOOK_DB:db,FIELDBOOK_PORT:port,FIELDBOOK_OPEN:""},stdio:"ignore"});
@@ -40,7 +44,7 @@ const cp=require("node:child_process"),port="8879",base="http://127.0.0.1:"+port
    assert.equal(await rows.count(),35);
    assert.equal(await p.locator("#zipPages button").count(),26);
    if(simulate){
-     assert.equal(await p.textContent("#providerTab"),"In-app providers · 104");
+     assert.equal(await p.textContent("#providerTab"),"In-app providers · 105");
      assert(!(await p.content()).includes("fictional-local-fixture"));
      await p.fill("#formQuery","ViaGoogle");
      await rows.filter({hasText:"Search · 2 "}).locator(":scope > button").click();
@@ -57,12 +61,25 @@ const cp=require("node:child_process"),port="8879",base="http://127.0.0.1:"+port
      assert.equal(calls,1);
      assert(!(await p.content()).includes("fictional-local-fixture"));
      assert.deepEqual(errors,[]);
-     console.log("Simulated account only. DPAPI, 25 activated routes, cancellation, consent, and rendered response passed.");
+     await p.goto(base+"/?library=Communities");
+     await p.fill("#formQuery","TelegramChannel");
+     await p.getByRole("button",{name:"Retry original service",exact:true}).click();
+     await p.fill("#search","newsroom");
+     await p.click("#go");
+     await p.locator("#results article").filter({hasText:"Sample bulletin"}).waitFor();
+     await p.waitForFunction(()=>archive.forms.some(x=>x.original_action==="TelegramChannel"&&x.verified_at));
+     await p.reload();
+     await p.waitForSelector("#zipTitle");
+     const statuses=await p.evaluate(()=>archive.forms.filter(x=>x.page==="Communities"&&[73,74].includes(x.number)).map(x=>x.status));
+     assert.deepEqual(statuses,["Provider","Unavailable"]);
+     assert.equal(await p.textContent("#pendingTab"),"Unavailable now · 264");
+     assert.deepEqual(errors,[]);
+     console.log("Simulated account and channel only. Consent, result display and separate statuses after reload passed.");
      return;
    }
    const catalog=await (await p.request.get(base+"/api/collection")).json();
    const providers=catalog.forms.filter(row=>row.status==="Provider").length;
-   assert(providers>=79);
+   assert(providers>=80);
    fs.mkdirSync("tmp/pdfs",{recursive:true});
    const picture=name=>p.screenshot({path:"tmp/pdfs/zip-"+name+".png"});
    await picture("start");
@@ -91,8 +108,8 @@ const cp=require("node:child_process"),port="8879",base="http://127.0.0.1:"+port
    await p.click("#providerTab");
    assert.equal(await rows.count(),providers);
    await p.click("#pendingTab");
-   assert.equal(await rows.count(),266);
-   assert.equal(await p.locator("#pendingReasons button").count(),6);
+   assert.equal(await rows.count(),265);
+   assert.equal(await p.locator("#pendingReasons button").count(),5);
    await picture("pending");
    await p.locator("#pendingReasons button").filter({hasText:"Key required"}).click();
    assert.equal(await rows.count(),2);
@@ -108,7 +125,7 @@ const cp=require("node:child_process"),port="8879",base="http://127.0.0.1:"+port
    assert(await p.isVisible("#text"));
    await p.goto(base+"/?tools=pending");
    await p.waitForSelector("#pendingReasons button");
-   assert.equal(await rows.count(),266);
+   assert.equal(await rows.count(),265);
    await p.setViewportSize({width:390,height:820});
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    await picture("mobile");

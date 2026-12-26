@@ -21,8 +21,12 @@ function initDesk(){
   }catch(e){$("backupStatus").textContent=e.message}
   finally{$("backup").disabled=false}
  };
- $("broadcastSection").onchange=stations;
- for(const [i,v] of broadcastGroups.entries())if(i!==1)$("broadcastSection").add(new Option(v,i+5));
+ $("broadcastSection").onchange=()=>{
+   stopPlayer();
+   if(activeRoute?.mode==="media"){activeRoute=null;$("routeInfo").hidden=true}
+   stations();
+ };
+ for(const [i,v] of broadcastGroups.entries())$("broadcastSection").add(new Option(v,i+5));
  $("catTab").onclick=()=>directoryView(false);
  $("formsTab").onclick=()=>{
    if(["Unavailable","Provider"].includes($("formState").value))resetForms();
@@ -269,7 +273,7 @@ function formRows(){
 }
 function coverage(){
  if(!archive.forms)return;
- const columns=["page","number","line","label","handler","original","inputs","controls","opens","previous","baseline","review","last_review","excluded_before","original_task","outcome","needed_key","original_action","original_note","verified_this_session","live","alternative","related","inside","status","description","mode","option","fallback"];
+ const columns=["page","number","line","label","handler","original","inputs","controls","opens","previous","baseline","review","last_review","excluded_before","original_task","outcome","needed_key","original_action","original_note","verified_at","live","alternative","related","inside","status","description","mode","option","fallback"];
  const csv=[columns,...archive.forms.map(x=>columns.map(k=>x[k]))].map(r=>r.map(v=>'"'+String(v??"").replace(/^[=+@-]/,"\u2019$&").replace(/"/g,'""')+'"').join(",")).join("\r\n");
  const a=document.createElement("a");a.download="Fieldbook-coverage.csv";
  a.href=URL.createObjectURL(new Blob(["\ufeff",csv],{type:"text/csv"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
@@ -305,7 +309,7 @@ function route(x){
  if(dest==="phone"&&x.option==="FCC")$("hint").textContent="Enter a US number. Analyze locally first, then select Check FCC reports to confirm the request.";
  if(dest==="media"){
    $("broadcast").value=x.option==="Video"?"Video":"Radio";
-   $("media").value="";$("broadcastSection").value=x.option==="Video"?"":x.option;stations();
+   $("media").value="";$("broadcastSection").value=x.option==="Video"?"":x.option==="KiwiSDR"?"6":x.option;stations();
  }
  if(dest==="records"){
   $("recordFile").value="";
@@ -404,6 +408,52 @@ function conversionWidget(a,row){
 }
 function stopPlayer(){
  $("player").replaceChildren();$("player").hidden=true;
+}
+function radioTuner(box){
+ const card=add(box,"article","");
+ add(card,"b","AM receiver · South Australia");
+ const select=add(card,"select","");select.id="receiver";
+ select.setAttribute("aria-label","Public receiver");
+ const receivers=archive.receivers||[];
+ receivers.forEach((r,i)=>select.add(new Option(r.label,String(i))));
+ const frequency=add(card,"input","");frequency.id="frequencyKHz";
+ frequency.type="number";frequency.min="1";frequency.max="30000";frequency.step="0.01";
+ frequency.placeholder="Frequency in kHz, e.g. 10000";
+ frequency.setAttribute("aria-label","AM frequency in kHz");
+ add(card,"small","Tune connects to AREG over unencrypted HTTP. The receiver sees your IP and frequency. Use public broadcasts only. Do not enter personal details.");
+ const tune=add(card,"button","Tune AM");tune.type="button";tune.disabled=!receivers.length;
+ const status=add(card,"small","");status.setAttribute("role","status");
+ const cancel=()=>{stopPlayer();status.textContent=""};
+ select.onchange=cancel;frequency.oninput=cancel;
+ frequency.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();tune.click()}};
+ tune.onclick=()=>{
+   const receiver=receivers[select.selectedIndex], khz=frequency.valueAsNumber;
+   if(!receiver||!Number.isFinite(khz)||!frequency.validity.valid){
+     status.textContent="Enter 1 to 30,000 kHz with up to two decimal places.";return;
+   }
+   stopPlayer();
+   const url=new URL("/",receiver.origin);
+   url.searchParams.set("f",String(khz)+"am");
+   const title=receiver.label+" · "+khz+" kHz AM";
+   const requested=new Date().toISOString();
+   const box=$("player");box.hidden=false;
+   add(box,"b",title);
+   const close=add(box,"button","Stop");close.type="button";close.onclick=cancel;
+   const frame=add(box,"iframe","");frame.title=title;frame.className="receiver";
+   frame.referrerPolicy="no-referrer";
+   frame.setAttribute("sandbox","allow-scripts allow-same-origin");
+   frame.setAttribute("allow","microphone 'none'; camera 'none'; geolocation 'none'; autoplay 'none'");
+   frame.src=url.href;
+   add(box,"small","Check the frequency in the receiver. If busy, press Stop and choose another receiver. Use the receiver’s start control for audio.");
+   const review=add(box,"button","Review tuning request");review.type="button";
+   review.onclick=()=>{
+     $("record").reset();
+     show({kind:"AM tuning request",title,summary:"Requested frequency only. Reception has not been confirmed.",
+       metadata:{Receiver:receiver.label,"Frequency (kHz)":khz,Mode:"AM","Requested UTC":requested},URLs:["https://www.areg.org.au/remote-hf-rx"],
+       form_reference:"Radio / 6 / AM receiver"},title);
+   };
+   box.scrollIntoView({block:"nearest"});
+ };
 }
 function playStation(x){
  stopPlayer();

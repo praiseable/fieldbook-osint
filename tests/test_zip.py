@@ -23,7 +23,9 @@ class ZipTests(TestCase):
         self.assertEqual(len(forms), 746)
         pending = Counter(f["outcome"] for f in forms if not f["mode"])
         self.assertEqual(pending, {"Excluded":255, "Provider access":5, "Connection failed":2,
-                                   "Key required":2, "Receiver access":1, "Unsupported service":1})
+                                   "Key required":2, "Unsupported service":1})
+        radio=next(f for f in forms if f["page"]=="Radio" and f["number"]==6)
+        self.assertEqual((radio["mode"],radio["option"],radio["inside"]),("media","KiwiSDR",True))
         for f in forms:
             self.assertEqual(not f["mode"], f["status"]=="Unavailable")
         for k, v in {**original.COLLECTIONS, **original.VERIFIED}.items():

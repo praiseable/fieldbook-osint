@@ -19,7 +19,7 @@ function clearResearch(){
  controller?.abort();controller=null;$("results").replaceChildren();
 }
 function resetInputs(){
- $("analysis").reset();iti.setNumber("");phonePreview();applyPreset();stations();toolHint();signalHint();matchHint();$("destination").replaceChildren();$("linkOptions").replaceChildren();activeRoute=null;$("routeInfo").hidden=true;if(mode==="launch"||mode==="publication")choose("search");
+ stopPlayer();$("analysis").reset();iti.setNumber("");phonePreview();applyPreset();stations();toolHint();signalHint();matchHint();$("destination").replaceChildren();$("linkOptions").replaceChildren();activeRoute=null;$("routeInfo").hidden=true;if(mode==="launch"||mode==="publication")choose("search");
 }
 function domainLabel(url){
  try{return new URL(url).hostname}catch{return "source"}
@@ -119,7 +119,10 @@ function initResearch(){
  $("tool").onchange=()=>{activeRoute=null;$("routeInfo").hidden=true;toolHint()};
  $("catalogButton").onclick=()=>{
     $("directory").hidden=!$("directory").hidden;
-    if(!$("directory").hidden)directoryView(!$("formIndex").hidden);
+    if(!$("directory").hidden){
+      directoryView(!$("formIndex").hidden);
+      if(archive.forms?.some(x=>x.verified_at))refreshOriginalChecks();
+    }
  };
  $("catalogFilter").oninput=categories;
  $("cancel").addEventListener("click",()=>controller?.abort());
@@ -136,7 +139,7 @@ function categories(){
    btn.onclick=()=>{
      $("directory").hidden=true;choose(page.mode);
      if(page.mode==="search"){$("preset").value=page.option;applyPreset()}
-     if(page.mode==="media"){$("broadcast").value=page.option;$("broadcastSection").value="";stations()}
+     if(page.mode==="media"){$("broadcast").value=page.option;$("broadcastSection").value=archive.portable?"6":"";stations()}
      if(page.mode==="capture")$("platform").value=page.option;
      if(page.mode==="utility"){$("tool").value=page.option;toolHint()}
      if(page.mode==="entities")$("entities").value=page.option+" ";
@@ -147,6 +150,9 @@ function categories(){
 function stations(){
  const box=$("stations");box.replaceChildren();
  $("broadcastSection").hidden=$("broadcast").value!=="Radio";
+ const receiver=$("broadcast").value==="Radio"&&$("broadcastSection").value==="6";
+ $("media").hidden=receiver;
+ if(receiver){radioTuner(box);return}
  const q=$("media").value.toLowerCase();
  const found=archive.media.filter(x=>x.group===$("broadcast").value&&(x.group==="Video"||!$("broadcastSection").value||x.section===Number($("broadcastSection").value))&&x.title.toLowerCase().includes(q));
  add(box,"small",found.length+" references");
@@ -177,7 +183,8 @@ async function discover(q,token){
    if(!resp.ok)throw Error("Check input or try again later.");
    const [part]=await resp.json();
    if(token!==seq)return;
-   recordOriginalCheck(part);
+   if(part.check_updated)refreshOriginalChecks();
+   if(part.check_updated===false)add(group,"small","The local availability check could not be saved.");
    heading.textContent=labels[provider]+" · "+part.rows.length;
    if(["OldComments","NewComments","OldPosts","NewPosts"].includes(provider)&&!part.rows.length){
      const target="https://www.reddit.com/search/?type="+(provider.endsWith("Comments")?"comments":"posts")+"&q="+encodeURIComponent(q);

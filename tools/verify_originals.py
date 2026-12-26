@@ -56,7 +56,7 @@ if __name__ == "__main__":
         archive = request("api/collection")["forms"]
         baseline = [x for x in archive if x["last_review"] == "Unavailable"]
         assert len(baseline) == 281 and len({(x["page"], x["number"]) for x in baseline}) == 281
-        assert sum(x["status"] == "Unavailable" for x in baseline) == 281 - len(original.LIVE_FORMS)
+        assert sum(x["status"] == "Unavailable" for x in baseline) == 281 - len(original.LIVE_FORMS) - sum(bool(f.get("verified_at")) for f in baseline)
         with ThreadPoolExecutor(max_workers=5) as pool:
             jobs = {name: pool.submit(check, name) for name in original.CARDS if name not in original.KEYS}
         lines = ["# Original form verification", "",
@@ -66,7 +66,8 @@ if __name__ == "__main__":
         passing = True
         for (page, n), name in original.FORMS.items():
             if name in original.EMBED_DESCRIPTION:
-                lines.append(f"| {page} {n} | {name} | NASA | Browser viewer, covered by the separate Edge test |")
+                sample = "10000 kHz AM" if name == "KiwiSDR" else "NASA"
+                lines.append(f"| {page} {n} | {name} | {sample} | Browser viewer, requires a separate Edge test |")
                 continue
             card = original.CARDS[name]
             if name in original.KEYS:

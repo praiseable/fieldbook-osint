@@ -131,11 +131,11 @@ const url="http://127.0.0.1:8877";
  if(process.argv.includes("--originals")){
    const samples=["TumblrBlog","MediumStories","YouTubeChannel"];
    await p.waitForSelector("#restoredCards button",{state:"attached"});
-   assert.equal(await p.locator("#restoredCards button").count(),15);
+   assert.equal(await p.locator("#restoredCards button").count(),16);
    for(const [idx,key] of samples.entries()){
      await p.click("#catalogButton");await p.click("#formsTab");
      await p.selectOption("#originalOutcome","Live");
-     assert.equal(await p.locator("#formRows article").count(),15);
+     assert.equal(await p.locator("#formRows article").count(),16);
      await p.fill("#formQuery",key);
      await p.locator("#formRows button").filter({hasText:"Provider"}).click();
      assert.equal(await p.inputValue("#preset"),key);
@@ -166,16 +166,9 @@ const url="http://127.0.0.1:8877";
    assert.equal(await p.locator("#formRows article").count(),2);
    await p.selectOption("#originalOutcome","Excluded");
    assert.equal(await p.locator("#formRows article").count(),255);
-   // UI-only fixture exercises the transition without a real sender address or external request.
-   const state=await p.evaluate(()=>{
-     const provider="CleanTalk", row=archive.forms.find(x=>x.original_action===provider);
-     const before=row.status;
-     recordOriginalCheck({provider,rows:[{kind:provider,retrieved:"2026-01-01T00:00:00Z"}]});
-     const after=[row.status,row.mode,row.outcome,$("restoredCards").children.length];
-     recordOriginalCheck({provider,rows:[],error:"test"});
-     return [before,after,row.status,$("restoredCards").children.length];
-   });
-   assert.deepEqual(state,["Unavailable",["Provider","search","Live",16],"Unavailable",15]);
+   // The browser cannot mark an unverified sender lookup as live.
+   await p.evaluate(()=>refreshOriginalChecks());
+   assert.equal(await p.evaluate(()=>archive.forms.find(x=>x.original_action==="CleanTalk").status),"Unavailable");
    assert.deepEqual(errors,[]);console.log("Original controls, results, notes, JSON and PDF passed");return;
  }
  await p.click("[data-mode=phone]");await p.fill("#phone","+1 202 555 0123");await p.click("#go");await p.waitForSelector("#preview article");assert((await p.textContent("#preview")).includes("+12025550123"));await save("Source phone",1);
@@ -225,7 +218,7 @@ const url="http://127.0.0.1:8877";
  await p.selectOption("#originalOutcome","Key required");assert.equal(await p.locator("#formRows article").count(),2);
  assert((await p.textContent("#formRows")).includes("CLEANTALK_API_KEY"));
  await p.selectOption("#originalOutcome","Connection failed");assert.equal(await p.locator("#formRows article").count(),2);
- await p.selectOption("#originalOutcome","Live");assert.equal(await p.locator("#formRows article").count(),15);
+ await p.selectOption("#originalOutcome","Live");assert.equal(await p.locator("#formRows article").count(),16);
  await p.fill("#formQuery","YouTube");
  await p.locator("#formRows button").filter({hasText:"Provider"}).click();
  assert.equal(await p.inputValue("#preset"),"YouTubeChannel");

@@ -17,6 +17,8 @@ from contextlib import contextmanager
 from fieldbook import access
 from fieldbook.cases import snapshots
 from fieldbook.monitoring import monitor
+from fieldbook.providers.original_sources import RECEIVERS
+from fieldbook.library import verification
 import asyncio
 import time
 from fastapi.exceptions import RequestValidationError
@@ -51,6 +53,7 @@ if DB.exists() and DB.stat().st_size and not os.getenv("FIELDBOOK_DB"):
         snapshots.snapshot(DB)
 
 with connect() as db:
+    verification.initialize(db)
     db.executescript("""
     create table if not exists cases(id integer primary key autoincrement,name text unique collate nocase);
     create table if not exists items(id integer primary key autoincrement, cid integer references cases(id) on delete cascade,
@@ -95,6 +98,10 @@ async def guard(req:Request,call_next):
     res.headers["Permissions-Policy"]="camera=(), microphone=(), geolocation=()"
     res.headers["Cache-Control"]="no-store"
     res.headers["Content-Security-Policy"]="default-src 'self'; frame-src 'self' https://www.google.com/maps https://www.google.com/maps/ https://www.bing.com/maps/embed https://yandex.com/map-widget/v1/ https://www.youtube-nocookie.com https://www.tiktok.com/embed/ https://www.facebook.com/plugins/page.php https://www.instagram.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
+    if path in {"/", "/index.html"} and res.status_code == 200:
+        origins = " ".join(item["origin"] for item in RECEIVERS)
+        res.headers["Content-Security-Policy"] = res.headers["Content-Security-Policy"].replace(
+            "frame-src 'self'", "frame-src 'self' " + origins)
     if path=="/player.html" and res.status_code==200:
         res.headers["Content-Security-Policy"]=("default-src 'none'; script-src 'self'; style-src 'self'; "
             "frame-ancestors 'self'; base-uri 'none'; media-src blob: https:; "
@@ -292,12 +299,14 @@ from fieldbook.cases import export_review
 export_review.install(app)
 from fieldbook.library import collection
 from fieldbook.providers import sources
-sources.install(app)
+sources.install(app, on_result=lambda result: verification.record(connect, result))
 
 
 @app.get("/api/collection")
 def catalog():
-    return sources.zip_access.catalog(collection.index())
+    checks = verification.recent(connect)
+    data = sources.zip_access.catalog(collection.index(), verified=checks)
+    return dict(verification.apply(data, checks), receivers=RECEIVERS)
 
 
 from fieldbook.pipeline import install

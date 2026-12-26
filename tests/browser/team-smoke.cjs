@@ -34,10 +34,37 @@ async function main() {
       assert.equal(catalog.forms.length,746);
     } else {
       assert(catalog.portable, "Use --local for the original collection.");
-      assert(catalog.forms.length>=49);
+      assert(catalog.forms.length>=50);
     }
     const health=await (await page.request.get(url+"/api/v1/modules")).json();
     assert(health.available, "Install the worker environment first.");
+    // No receiver traffic in the automated suite. Check the actual frame request locally.
+    const tuned=[];
+    await page.route("http://kiwisdr.areg.org.au:8074/**",async route=>{
+      tuned.push(route.request().url());
+      await route.fulfill({contentType:"text/html",body:"<p>Local receiver fixture</p>"});
+    });
+    await page.selectOption("#formPage","Radio");
+    const station=page.locator("#formRows article").filter({hasText:"AREG"});
+    await station.locator(":scope > button").click();
+    await page.waitForSelector("#frequencyKHz");
+    await page.selectOption("#receiver","1");
+    for(const bad of ["","0","30001","123.456"]){
+      await page.fill("#frequencyKHz",bad);
+      await page.click("#stations button");
+      assert.equal(await page.locator("#player iframe").count(),0);
+    }
+    assert.deepEqual(tuned,[]);
+    await page.fill("#frequencyKHz","10000");
+    await page.press("#frequencyKHz","Enter");
+    await page.frameLocator("#player iframe").getByText("Local receiver fixture").waitFor();
+    assert.deepEqual(tuned,["http://kiwisdr.areg.org.au:8074/?f=10000am"]);
+    assert.equal(await page.getAttribute("#player iframe","referrerpolicy"),"no-referrer");
+    await page.getByRole("button",{name:"Review tuning request"}).click();
+    assert.match(await page.innerText("#preview"),/10000 kHz AM/);
+    await page.getByRole("button",{name:"Stop",exact:true}).click();
+    assert.equal(await page.locator("#player iframe").count(),0);
+    await page.click("#catalogButton");
     await page.click("#resetForms");
     assert.equal(await page.locator("#formRows article").count(),catalog.forms.length);
     await page.fill("#formQuery","PatentSearch");

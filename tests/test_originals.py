@@ -27,7 +27,7 @@ class OriginalChecks(TestCase):
         self.assertEqual(set(before), set(original_audit.TASK))
         self.assertTrue(all(row["original_note"] and row["outcome"] for row in before.values()))
         self.assertEqual({pair: f["live"] for pair, f in before.items() if f["mode"]}, original.LIVE_FORMS)
-        self.assertEqual(sum(f["status"] == "Unavailable" for f in before.values()), 266)
+        self.assertEqual(sum(f["status"] == "Unavailable" for f in before.values()), 265)
         self.assertEqual({k for k,v in before.items() if v["needed_key"]}, set(original.KEYED))
         self.assertEqual(set(original.CARDS), set(original.PROVIDERS))
 
@@ -229,3 +229,98 @@ class OriginalChecks(TestCase):
             with self.assertRaises(ValueError):
                 sender_keys.read("../unrelated")
 
+
+
+class ProviderVerificationTests(TestCase):
+    def setUp(self):
+        import sqlite3
+        from contextlib import contextmanager
+        from fieldbook.library import verification
+        self.store = verification
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "checks.db"
+
+        @contextmanager
+        def connect():
+            db = sqlite3.connect(path)
+            try:
+                with db:
+                    yield db
+            finally:
+                db.close()
+
+        self.connect = connect
+        with connect() as db:
+            verification.initialize(db)
+        api = FastAPI()
+        sources.install(api, on_result=lambda result: verification.record(connect, result))
+        self.discover = next(r.endpoint for r in api.routes if r.path == "/api/discover")
+        self.rates = patch.dict(sources.last, {}, clear=True)
+        self.rates.start()
+        self.addCleanup(self.rates.stop)
+
+    def check(self, name, query, confirmed=False):
+        sources.last.clear()
+        return self.discover(sources.Query(text=query, providers=[name], confirmed=confirmed))[0]
+
+    @patch("fieldbook.providers.original_sources.read_page")
+    def test_channel_and_preview_are_independent(self, read):
+        html = ('<div class="tgme_page_title">Daily news</div>'
+                '<div class="tgme_page_extra">200 subscribers</div>')
+        read.return_value = html
+        self.assertTrue(self.check("TelegramChannel", "newsroom")["check_updated"])
+        self.assertIn("error", self.check("TelegramPreview", "newsroom"))
+        self.assertEqual(set(self.store.recent(self.connect)), {"TelegramChannel"})
+        read.return_value = html + ('<div class="tgme_widget_message" data-post="newsroom/18">'
+                                    '<div class="tgme_widget_message_text">Example</div></div>')
+        self.check("TelegramPreview", "newsroom")
+        saved = self.store.recent(self.connect)
+        self.assertEqual(set(saved), {"TelegramChannel", "TelegramPreview"})
+        template = {"forms":[dict(page="Communities", number=n, status="Unavailable") for n in (73, 74)]}
+        current = self.store.apply(template, saved)
+        self.assertEqual([r["option"] for r in current["forms"]], ["TelegramChannel","TelegramPreview"])
+        self.assertTrue(all(f["status"]=="Unavailable" for f in template["forms"]))
+        # Local input validation is not a provider failure.
+        self.check("TelegramChannel", "bad url")
+        self.assertEqual(self.store.recent(self.connect), saved)
+        read.side_effect = TimeoutError()
+        self.check("TelegramChannel", "newsroom")
+        self.assertEqual(set(self.store.recent(self.connect)), {"TelegramPreview"})
+
+    @patch("fieldbook.accounts.sender_keys.read", return_value="fixture")
+    @patch("fieldbook.providers.sources.fetch")
+    def test_sender_check_keeps_only_provider_and_time(self, fetch, key):
+        name, address = "EmailRep", "example@example.org"
+        fetch.return_value = {"email":address,"reputation":"medium","suspicious":False}
+        with self.assertRaises(HTTPException):
+            self.check(name, address)
+        fetch.assert_not_called()
+        self.assertFalse(self.store.recent(self.connect))
+        with patch("fieldbook.library.verification.time.time", return_value=100000):
+            self.check(name, address, True)
+            with self.connect() as db:
+                self.assertEqual(db.execute("SELECT * FROM provider_checks").fetchall(), [(name, 100000)])
+            self.assertIn(name, self.store.recent(self.connect))
+            key.return_value = ""
+            self.assertFalse(self.store.recent(self.connect))
+            key.return_value = "fixture"
+            self.assertFalse(self.store.recent(self.connect))
+            self.check(name, address, True)
+        with patch("fieldbook.library.verification.time.time", return_value=186400):
+            self.assertFalse(self.store.recent(self.connect))
+
+    def test_unrelated_sources_and_partial_errors_do_not_promote(self):
+        for name in ("News","CleanTalk"):
+            result = dict(provider=name, rows=[dict(kind=name, title="example", retrieved="x")])
+            if name=="CleanTalk":
+                result["error"]="invalid data"
+            self.store.record(self.connect, result)
+        self.assertFalse(self.store.recent(self.connect))
+
+    def test_portable_only_adds_verified_forms(self):
+        from fieldbook.library import portable_catalog
+        checks={"TelegramChannel":"2026-12-25T12:00:00+00:00"}
+        data=self.store.apply(portable_catalog.build(set(), checks), checks)
+        found=[x["option"] for x in data["forms"] if x["option"] in self.store.CONDITIONAL.values()]
+        self.assertEqual(found, ["TelegramChannel"])

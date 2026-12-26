@@ -49,11 +49,11 @@ def requirements(key):
     return ", ".join(social.CONNECTIONS[SOCIAL[key]][3])
 
 
-def catalog(base):
+def catalog(base, verified=None):
     enabled=ready()
     if not base["forms"] and not base["pages"]:
         from fieldbook.library.portable_catalog import build
-        return build(enabled)
+        return build(enabled, verified)
     forms=[]
     for item in base["forms"]:
         k=FORMS.get((item["page"],item["number"]))

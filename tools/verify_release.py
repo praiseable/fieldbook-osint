@@ -105,11 +105,15 @@ def check(preflight=False):
                     for pair,source in {**original.COLLECTIONS,**original.VERIFIED}.items():
                         form=next(f for f in forms if (f["page"],f["number"])==pair)
                         assert form["inside"] and form["option"]==source and source in info["names"]
-                    assert {f["original_action"] for f in forms if f["outcome"]=="Live"}==set(original.LIVE_FORMS.values())
+                    expected = dict(original.LIVE_FORMS)
+                    for f in forms:
+                        if f.get("verified_at"):
+                            pair = f["page"], f["number"]
+                            expected[pair] = {**original.KEYED, **original.BLOCKED}[pair]
                     assert sum(bool(f["related"]) for f in forms)==len(set(live_results.RELATED)-set(original.FORMS))
                     assert sum(bool(f.get("excluded_before")) for f in forms)==266
-                    assert sum(f["status"]=="Unavailable" for f in forms)==281-len(original.LIVE_FORMS)
-                    assert {(f["page"], f["number"]):f["option"] for f in forms if f["outcome"]=="Live"}==original.LIVE_FORMS
+                    assert sum(f["status"]=="Unavailable" for f in forms)==281-len(expected)
+                    assert {(f["page"], f["number"]):f["option"] for f in forms if f["outcome"]=="Live"}==expected
                     print("Current original providers verified. Sender key presence:",info["original_keys"])
                 else:assert sum(bool(f["related"]) for f in forms)==len(live_results.RELATED)
                 assert b"offerReader" in invoke("/inside.js")

@@ -121,27 +121,18 @@ function approveSources(ids){
  const paid=ids.filter(n=>["SharedCount","SpyFu","Moz"].includes(n)&&availability[n.toLowerCase()]!==false);
  if(paid.length&&!confirm("Request estimates from "+paid.join(", ")+" using your provider quota? Charges may apply."))throw Error("No queries sent.");
 }
-// The ZIP audit stays immutable. A newly verified retry applies only to this open tab.
-const pendingOriginals=new Map();
-function recordOriginalCheck(part){
- const name=part.provider;
- if(!archive.forms||!availability.original_cards?.[name])return;
- const x=archive.forms.find(row=>row.original_action===name);
- if(!x||(!pendingOriginals.has(name)&&x.mode))return;
- const result=part.rows?.[0];
- if(!result||part.error||result.kind!==name||!result.retrieved){
-   if(!pendingOriginals.has(name))return;
-   Object.assign(x,pendingOriginals.get(name));
-   delete x.verified_this_session;
-   pendingOriginals.delete(name);
- }else{
-   if(!pendingOriginals.has(name))pendingOriginals.set(name,{...x});
-   const detail=availability.original_cards[name][3].split(" The connection previously")[0];
-   const note=detail+" Verified in this tab at "+result.retrieved+".";
-   Object.assign(x,{live:name,mode:"search",option:name,inside:true,outcome:"Live",status:"Provider",
-       original_note:note,description:note,verified_this_session:result.retrieved});
+// Refresh from the server after a validated provider check. Never promote a row on the client.
+let catalogRefresh=0;
+async function refreshOriginalChecks(){
+ const next=++catalogRefresh;
+ try{
+   const data=await api("collection");
+   if(next!==catalogRefresh)return;
+   archive=data;
+   updateStatusOptions();formRows();renderLive();categories();
+ }catch{
+   $("formCount").textContent="Could not refresh availability. Reopen the Library to retry.";
  }
- updateStatusOptions();formRows();renderLive();
 }
 function creatorPreview(parent,data){
  // Never insert third-party HTML or share a case URL with the embedded page.
@@ -297,7 +288,7 @@ function renderLive(){
  for(const x of archive.forms||[]){
     if(x.outcome!=="Live")continue;
     const btn=add(original,"button","");btn.type="button";btn.dataset.provider=x.option;
-    add(btn,"small",x.page+" · "+x.number);add(btn,"b",x.option==="TikTokCreator"?"TikTok · creator card":x.option==="ProtonKey"?"Proton · public key":x.label);add(btn,"span",x.description);
+    add(btn,"small",x.page+" · "+x.number);add(btn,"b",x.option==="TikTokCreator"?"TikTok · creator card":x.option==="ProtonKey"?"Proton · public key":x.option==="KiwiSDR"?"AM receiver":x.label);add(btn,"span",x.description);
     btn.onclick=()=>{$("liveDesk").open=false;route(x)};
  }
  const root=$("liveCards");root.replaceChildren();

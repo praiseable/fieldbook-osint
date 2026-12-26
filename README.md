@@ -23,7 +23,7 @@ npm.cmd ci --ignore-scripts
 .\Start-Fieldbook.cmd
 ~~~
 
-A fresh installation starts with 49 tools. The original collection, saved keys and case records stay on the owner’s laptop. Run the optional Edge check with `node tests/browser/team-smoke.cjs` on a fresh installation.
+A fresh installation starts with 50 tools. The original collection, saved keys and case records stay on the owner’s laptop. Run the optional Edge check with `node tests/browser/team-smoke.cjs` on a fresh installation.
 
 </details>
 
@@ -33,12 +33,28 @@ The Research Desk, Library and Monitor share the same cases. You can save source
 
 On 18 December 2026, one live search per service returned 6 SerpApi results, 10 YouTube videos and 15 CourtListener records.
 
-| Original laptop · 21 December 2026 | Forms | Coverage |
+| Original laptop · 26 December 2026 | Forms | Coverage |
 | --- | ---: | --- |
-| In the app | 311 | Some offer a substitute for the original search. |
+| In the app | 312 | Some offer a substitute for the original search. |
 | Other actions | 169 | 135 open websites. The rest share controls or list sources. |
-| Unavailable | 266 | 255 are excluded for privacy or access reasons. The other 11 need review. |
+| Unavailable | 265 | 255 are excluded. The remaining 10 have the blockers below. |
 | **Total** | **746** | |
+
+### Radio and remaining forms
+
+Open Research Library, choose Radio, then select form 6. Choose AREG 2, enter 10000 kHz and select **Tune AM**. The receiver confirmed 10,000.00 kHz in AM mode on 26 December. Reception varies. **Stop** releases the connection. A tuning note records the request only.
+
+The [AREG public receivers](https://www.areg.org.au/remote-hf-rx) use unencrypted HTTP. The receiver sees your IP and selected frequency. Leave personal details out of the player.
+
+| Remaining forms | Why they are unavailable |
+| --- | --- |
+| 255 excluded | Privacy, access restrictions, credential retrieval, probing and similar operations |
+| 5 provider restrictions | eBay, Spam.org, Linktree, X and Reddit need a supported provider connection |
+| 2 Telegram forms | The public channel and message preview timed out on this laptop |
+| 2 sender checks | [EmailRep](https://docs.sublime.security/reference/emailrep-introduction) requires an existing key. [CleanTalk](https://cleantalk.org/help/api-spam-check) requires an API key. |
+| 1 download service | The third-party video downloader has no verified supported interface |
+
+Use [Configure Sender Keys](tools/windows/Configure-Sender-Keys.cmd) if you already have authorized keys. In the Library, retry each Telegram or sender form individually. After a successful check, Fieldbook remembers the provider and time for 24 hours. A failed provider check clears its status. No search terms or results go into that status record.
 
 ## What comes next
 

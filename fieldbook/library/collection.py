@@ -30,7 +30,7 @@ ROUTES={
 "Location":("utility","coordinates","Convert coordinates and open a map."),
 "Name":("capture","Attribution","Document an author credited by a supplied source."),
 "Pastes":("text","","Inspect supplied text locally."),
-"Radio":("media","Radio","Broadcast links and Radio Browser station catalog. No remote receiver control."),
+"Radio":("media","Radio","Broadcast links, radio stations and public AM tuning in Australia."),
 "Search":("search","News","News, encyclopedia, research and manual web searches."),
 "Telephone":("phone","","Plan metadata, opt-in US FCC complaints, call logs and contacts."),
 "Twitter":("capture","X / Twitter","Record a supplied post URL, quotation and date."),
